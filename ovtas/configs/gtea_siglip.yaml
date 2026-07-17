@@ -1,0 +1,23 @@
+dataset:
+  name: gtea
+  base_path: ./data/gtea
+  n_frames: 256
+  fps_align: true
+
+vlm:
+  family: siglip
+  model_id: google/siglip-base-patch16-224
+  batch_size: 16
+
+smts:
+  eps: 0.07
+  alpha: 0.5
+  radius: 0.04
+  lambda_frames: 0.11
+  lambda_actions: 0.01
+  ub_frames: false
+  ub_actions: false
+
+baselines:
+  run_all: true
+  es_nrp_lambda: 0.1
