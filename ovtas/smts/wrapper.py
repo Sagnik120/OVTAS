@@ -18,6 +18,12 @@ def run_smts_decoder(similarity_matrix: np.ndarray, config) -> np.ndarray:
     # Cost matrix C = 1 - S
     cost = 1.0 - similarity_matrix
     
+    # OVTAS paper: "only the set of actions is known, and their order is randomized when constructing the temporal prior R"
+    # To implement this, we randomly permute the columns of the cost matrix before feeding to ASOT.
+    rng = np.random.RandomState(42)  # Fixed seed for reproducibility
+    perm = rng.permutation(N)
+    cost = cost[:, perm]
+    
     # Convert to torch tensor with shape (1, T, N) for batched ASOT solver
     cost_tensor = torch.tensor(cost, dtype=torch.float32).unsqueeze(0)
     
@@ -51,6 +57,9 @@ def run_smts_decoder(similarity_matrix: np.ndarray, config) -> np.ndarray:
     )
     
     # Predict by argmax
-    preds = segmentation.argmax(dim=2).squeeze(0).cpu().numpy()
+    preds_permuted = segmentation.argmax(dim=2).squeeze(0).cpu().numpy()
+    
+    # Map back to original action ordering
+    preds = np.array([perm[p] for p in preds_permuted])
     
     return preds

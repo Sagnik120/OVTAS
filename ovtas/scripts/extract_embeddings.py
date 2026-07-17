@@ -21,8 +21,10 @@ def main():
     os.makedirs(cache_dir, exist_ok=True)
     
     # Extract text embeddings
+    # Action/text embeddings are cached once per dataset+VLM, not per video
+    # because the action set doesn't change across videos.
     print("Extracting text embeddings...")
-    text_embeddings = extract_text_embeddings(vlm, action_labels, batch_size=config.vlm.batch_size)
+    text_embeddings = extract_text_embeddings(vlm, action_labels, dataset_name=config.dataset.name, batch_size=config.vlm.batch_size)
     torch.save(text_embeddings, os.path.join(cache_dir, "text_embeddings.pt"))
     print("Text embeddings saved.")
     

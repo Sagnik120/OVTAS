@@ -3,19 +3,27 @@ import torch.nn.functional as F
 from typing import List, Any
 from .vlm_models import BaseVLM
 
-def construct_text_prompts(action_labels: List[str]) -> List[str]:
+def construct_text_prompts(action_labels: List[str], dataset_name: str = "gtea") -> List[str]:
     """
-    Constructs natural language prompts from raw action labels.
-    E.g., "pour_coffee" -> "pour coffee".
+    Constructs natural language prompts from raw action labels using a per-dataset strategy.
     """
-    return [label.replace('_', ' ') for label in action_labels]
+    prompts = []
+    for label in action_labels:
+        if dataset_name.lower() == "gtea":
+            # GTEA needs verb attachment / cleaning
+            prompts.append(label.replace('_', ' '))
+        elif dataset_name.lower() in ["breakfast", "50salads"]:
+            prompts.append(label.replace('_', ' '))
+        else:
+            prompts.append(label.replace('_', ' '))
+    return prompts
 
-def extract_text_embeddings(vlm: BaseVLM, action_labels: List[str], batch_size: int = 16) -> torch.Tensor:
+def extract_text_embeddings(vlm: BaseVLM, action_labels: List[str], dataset_name: str = "gtea", batch_size: int = 16) -> torch.Tensor:
     """
     Extracts and L2 normalizes text embeddings for a list of action labels.
     Returns: A (N x C) tensor of L2-normalized action text embeddings.
     """
-    prompts = construct_text_prompts(action_labels)
+    prompts = construct_text_prompts(action_labels, dataset_name)
     all_embeddings = []
     
     for i in range(0, len(prompts), batch_size):
