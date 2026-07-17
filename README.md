@@ -21,4 +21,21 @@ The GTEA (Georgia Tech Egocentric Activities) dataset contains egocentric video 
 3. The dataset should be structured under a `data/gtea/` folder. The dataloader expects to align frame extraction FPS and stride to the original ground-truth annotation granularity.
 
 ## Running the Pipeline
-(Documentation to be added as scripts are implemented)
+
+### 1. Extract Embeddings
+First, extract and cache the text and frame embeddings using the Vision-Language Model:
+```bash
+PYTHONPATH=. python ovtas/scripts/extract_embeddings.py --config ovtas/configs/gtea_siglip.yaml
+```
+
+### 2. Run Segmentation
+Run the full FAES + SMTS pipeline to generate the segmentation predictions:
+```bash
+PYTHONPATH=. python ovtas/scripts/run_pipeline.py --config ovtas/configs/gtea_siglip.yaml
+```
+
+### 3. Evaluate and Compare Baselines
+Evaluate the generated predictions and compare them against the training-free baselines:
+```bash
+PYTHONPATH=. python ovtas/scripts/evaluate.py --config ovtas/configs/gtea_siglip.yaml
+```
