@@ -21,14 +21,14 @@ class SigLIPModel(BaseVLM):
     def get_text_embeddings(self, texts: list[str]) -> torch.Tensor:
         inputs = self.processor(text=texts, padding="max_length", return_tensors="pt")
         inputs = {k: v.to(self.device) for k, v in inputs.items()}
-        text_features = self.model.get_text_features(**inputs)
+        text_features = self.model.get_text_features(**inputs).pooler_output
         return text_features
         
     @torch.no_grad()
     def get_image_embeddings(self, images: list) -> torch.Tensor:
         inputs = self.processor(images=images, return_tensors="pt")
         inputs = {k: v.to(self.device) for k, v in inputs.items()}
-        image_features = self.model.get_image_features(**inputs)
+        image_features = self.model.get_image_features(**inputs).pooler_output
         return image_features
 
 def get_vlm_model(family: str, model_id: str, device: str = "cuda" if torch.cuda.is_available() else "cpu") -> BaseVLM:
