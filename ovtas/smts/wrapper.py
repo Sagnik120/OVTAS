@@ -32,7 +32,9 @@ def run_smts_decoder(similarity_matrix: np.ndarray, config) -> np.ndarray:
     cost_tensor = cost_tensor.to(device)
     
     # Temporal Prior R
-    rho = getattr(config, 'rho', 0.1)
+    rho = getattr(config, 'rho', None)
+    if rho is None:
+        raise ValueError("SMTS Config requires a 'rho' parameter specifying the temporal prior weight.")
     temp_prior_tensor = temporal_prior(T, N, rho, device)
     
     # Add temporal prior to cost
