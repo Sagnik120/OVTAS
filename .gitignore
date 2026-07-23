@@ -1,2 +1,13 @@
 wandb/
 lightning_logs/
+
+# Python bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Local datasets (videos, frames, ground truth, splits)
+data/
+
+# Top-level results from exploratory runs (ovtas/results/ is tracked explicitly)
+results/
