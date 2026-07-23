@@ -9,5 +9,8 @@ __pycache__/
 # Local datasets (videos, frames, ground truth, splits)
 data/
 
-# Top-level results from exploratory runs (ovtas/results/ is tracked explicitly)
+# Top-level exploratory run output (ovtas/results/ is tracked explicitly via negation)
 results/
+# But keep the curated evaluation results under ovtas/results/
+!ovtas/results/
+!ovtas/results/**
