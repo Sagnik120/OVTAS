@@ -51,34 +51,6 @@ def save_results(results_dict: dict, filename: str):
 
     print(f"  -> Saved Markdown: {md_path}")
 
-def evaluate_split(split_name: str, vlm, config, dataset_dir: str):
-    """Evaluate on a single split."""
-    print(f"\n--- Running Breakfast {split_name} ---")
-    dataset = BreakfastDataset(root_dir=dataset_dir, split=split_name, fps_align=True)
-    action_labels = dataset._get_action_labels()
-
-    split_evaluator = Evaluator(thresholds=[0.1, 0.25, 0.5])
-
-    for i in tqdm(range(len(dataset)), desc=f"Processing {split_name}"):
-        frames, gt_tensor, video_name = dataset[i]
-
-        # 1. Feature Extraction (FAES)
-        text_embeddings = extract_text_embeddings(vlm, action_labels, dataset_name="breakfast")
-        image_embeddings = extract_frame_embeddings(vlm, frames, batch_size=8)
-
-        # 2. Similarity Matrix and Optimal Transport (SMTS)
-        similarity_matrix = (image_embeddings @ text_embeddings.T).cpu().numpy()
-        preds_np = run_smts_decoder(similarity_matrix, config)
-
-        # 3. Metrics
-        gt_np = gt_tensor.numpy()
-        pred_str = np.array([action_labels[p] for p in preds_np])
-        gt_str   = np.array([action_labels[g] for g in gt_np])
-
-        split_evaluator.add_prediction(pred_str, gt_str)
-
-    return split_evaluator.get_metrics()
-
 def evaluate_breakfast():
     """Main evaluation function."""
     print(f"Loading {model_id} on {device}...")
@@ -136,40 +108,6 @@ def evaluate_breakfast():
         print(f"  Acc: {split_metrics['Accuracy']:.2f} | Edit: {split_metrics['Edit']:.2f} | "
               f"F1@10: {split_metrics['F1@10']:.2f} | F1@25: {split_metrics['F1@25']:.2f} | "
               f"F1@50: {split_metrics['F1@50']:.2f}")
-
-    # Overall averaged metrics
-    print("\n==============================================")
-    print("FINAL AVERAGE RESULTS")
-    print("==============================================")
-    final_metrics = overall_evaluator.get_metrics()
-    avg_score = (final_metrics['Accuracy'] + final_metrics['Edit'] +
-                 final_metrics['F1@10'] + final_metrics['F1@25'] + final_metrics['F1@50']) / 5.0
-    final_metrics["Avg"] = avg_score
-
-    print(f"Acc:   {final_metrics['Accuracy']:.2f}")
-    print(f"Edit:  {final_metrics['Edit']:.2f}")
-    print(f"F1@10: {final_metrics['F1@10']:.2f}")
-    print(f"F1@25: {final_metrics['F1@25']:.2f}")
-    print(f"F1@50: {final_metrics['F1@50']:.2f}")
-    print(f"Avg:   {avg_score:.2f}")
-
-    # Save results
-    results = {
-        "model": model_id,
-        "device": device,
-        "dataset": "Breakfast",
-        "timestamp": datetime.datetime.now().isoformat(),
-        "hyperparameters": {
-            "eps": config.eps, "alpha": config.alpha,
-            "radius": config.radius, "rho": config.rho,
-            "balanced_ot": True
-        },
-        "splits": all_split_metrics,
-        "overall": final_metrics,
-    }
-
-    timestamp = datetime.datetime.now().strftime('%Y%m%d_%H%M%S')
-    save_results(results, f"breakfast_subset_{timestamp}")
 
     # Overall averaged metrics
     print("\n==============================================")
